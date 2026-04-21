@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💖 Friendship Special – A Digital Love Letter</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     🎆 CANVAS – Particle Background
+══════════════════════════════════════ -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ══════════════════════════════════════
+     🔐 PASSWORD SCREEN
+══════════════════════════════════════ -->
+<div id="passwordScreen" class="fullscreen-overlay">
+  <div class="lock-card glass-card text-center">
+    <div class="lock-icon"><i class="bi bi-heart-fill pulse-heart"></i></div>
+    <h1 class="brand-title">Dosti Ki Duniya</h1>
+    <p class="brand-subtitle">A Special Place, Only For You</p>
+    <div class="mt-4">
+      <input type="password" id="passwordInput" class="glass-input" placeholder="🔑 Enter Secret Password…" autocomplete="off" />
+      <div id="passwordError" class="error-msg" style="display:none;"></div>
+      <button id="passwordBtn" class="btn-glow mt-3">Unlock ❤️</button>
+    </div>
+    <p class="hint-text mt-3">Hint: Think of our first meeting 😊</p>
+    <p class="hint-text" style="font-size:0.75rem;opacity:0.5;">( demo password: <code>friendship</code> )</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     👤 NAME INPUT SCREEN
+══════════════════════════════════════ -->
+<div id="nameScreen" class="fullscreen-overlay" style="display:none;">
+  <div class="lock-card glass-card text-center">
+    <div class="name-emoji">🌸</div>
+    <h2 class="brand-title">Aapka Naam Kya Hai?</h2>
+    <p class="brand-subtitle">So I can make this experience truly yours…</p>
+    <input type="text" id="nameInput" class="glass-input mt-4" placeholder="✨ Your beautiful name…" maxlength="30" autocomplete="off" />
+    <button id="nameBtn" class="btn-glow mt-3">Enter My World 🌟</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     🎉 WELCOME MODAL
+══════════════════════════════════════ -->
+<div class="modal fade" id="welcomeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-modal">
+      <div class="modal-body text-center p-4">
+        <div class="welcome-emoji">🎊</div>
+        <h3 id="welcomeModalTitle" class="mt-2" style="font-family:'Dancing Script',cursive;font-size:2rem;color:var(--gold);">Welcome!</h3>
+        <p id="welcomeModalText" class="mt-2" style="color:var(--text-muted);">This is a special interactive journey celebrating our friendship. Would you like a guided tour?</p>
+        <div class="mt-3 d-flex gap-3 justify-content-center flex-wrap">
+          <button id="startTourBtn" class="btn-glow">🗺️ Start Tour</button>
+          <button class="btn-outline-glow" data-bs-dismiss="modal">Skip →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     🏆 BADGE UNLOCKED TOAST
+══════════════════════════════════════ -->
+<div id="badgeToast" class="badge-toast" style="display:none;">
+  <span id="badgeToastIcon">🏅</span>
+  <div>
+    <div style="font-weight:700;color:var(--gold);">Badge Unlocked!</div>
+    <div id="badgeToastText" style="font-size:0.85rem;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     🌐 MAIN APP
+══════════════════════════════════════ -->
+<div id="mainApp" style="display:none;">
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar navbar-expand-lg glass-nav sticky-top" id="mainNavbar">
+    <div class="container-fluid px-3 px-md-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+        <span class="nav-heart">❤️</span>
+        <span style="font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--gold);">Dosti Ki Duniya</span>
+      </a>
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <div id="liveClockNav" class="live-clock"></div>
+        <button id="langToggleBtn" class="btn-icon-sm" title="Toggle Language"><i class="bi bi-translate"></i></button>
+        <button id="themeToggleBtn" class="btn-icon-sm" title="Toggle Theme"><i class="bi bi-moon-stars-fill"></i></button>
+        <button id="helpBtn" class="btn-icon-sm help-btn" title="Help">?</button>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navCollapse">
+          <i class="bi bi-grid-3x3-gap-fill" style="color:var(--gold);font-size:1.3rem;"></i>
+        </button>
+      </div>
+      <div class="collapse navbar-collapse" id="navCollapse">
+        <ul class="navbar-nav ms-auto mt-2 mt-lg-0 gap-1">
+          <li class="nav-item"><a class="nav-link nav-pill" href="#dashboardSection">🏠 Home</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#gallerySection">🖼️ Gallery</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#timelineSection">📅 Timeline</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#funZoneSection">🎮 Fun Zone</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#giftSection">🎁 Gifts</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#chatbotSection">🤖 Chat</a></li>
+          <li class="nav-item"><a class="nav-link nav-pill" href="#feedbackSection">💌 Feedback</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── PROGRESS BAR ── -->
+  <div id="progressBarWrap" class="progress-wrap">
+    <div id="progressBar" class="progress-fill"></div>
+    <span id="progressText" class="progress-text">0% explored</span>
+  </div>
+
+  <!-- ══════════════════
+       🏠 DASHBOARD
+  ══════════════════ -->
+  <section id="dashboardSection" class="section-pad">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <!-- Hero -->
+          <div class="hero-card glass-card text-center" data-tour="dashboard">
+            <div id="moodBg" class="mood-bg"></div>
+            <div class="hero-content">
+              <div class="hero-emoji floating-emoji">🌺</div>
+              <h1 id="welcomeHeroText" class="hero-title">Welcome, Friend ❤️</h1>
+              <p id="timeGreeting" class="hero-subtitle"></p>
+              <p id="liveClockHero" class="live-clock-big"></p>
+              <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+                <button id="heartBtn" class="btn-glow">❤️ Send Love</button>
+                <button id="confettiBtn" class="btn-outline-glow">🎉 Celebrate!</button>
+                <button id="surpriseBtn" class="btn-outline-glow">🎲 Surprise Me</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="row g-3 mt-3">
+            <div class="col-6 col-md-3">
+              <div class="stat-card glass-card text-center">
+                <div class="stat-icon">🏆</div>
+                <div id="pointsDisplay" class="stat-number">0</div>
+                <div class="stat-label">Points</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card glass-card text-center">
+                <div class="stat-icon">🎖️</div>
+                <div id="badgeCount" class="stat-number">0</div>
+                <div class="stat-label">Badges</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card glass-card text-center">
+                <div class="stat-icon">🔓</div>
+                <div id="unlockedCount" class="stat-number">1</div>
+                <div class="stat-label">Unlocked</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card glass-card text-center">
+                <div class="stat-icon">💖</div>
+                <div id="heartsCount" class="stat-number">0</div>
+                <div class="stat-label">Hearts Sent</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mood Selector -->
+          <div class="glass-card mt-4" data-tour="mood">
+            <h4 class="section-mini-title">💭 How Are You Feeling Today?</h4>
+            <div class="mood-row">
+              <button class="mood-btn" data-mood="happy" title="Happy">😄</button>
+              <button class="mood-btn" data-mood="love" title="Love">😍</button>
+              <button class="mood-btn" data-mood="nostalgic" title="Nostalgic">🥹</button>
+              <button class="mood-btn" data-mood="playful" title="Playful">😜</button>
+              <button class="mood-btn" data-mood="calm" title="Calm">😌</button>
+              <button class="mood-btn" data-mood="excited" title="Excited">🤩</button>
+            </div>
+            <p id="moodMessage" class="mood-msg"></p>
+          </div>
+
+          <!-- Friendship Meter -->
+          <div class="glass-card mt-4" data-tour="meter">
+            <h4 class="section-mini-title">💞 Friendship Meter</h4>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Slide to show how strong our friendship is:</p>
+            <input type="range" id="friendshipMeter" class="friendship-slider" min="0" max="100" value="85" />
+            <div class="d-flex justify-content-between">
+              <span style="font-size:0.8rem;color:var(--text-muted);">Acquaintance</span>
+              <span id="meterLabel" style="color:var(--gold);font-weight:700;">Soul Mates 💫 (85%)</span>
+              <span style="font-size:0.8rem;color:var(--text-muted);">Best Friends</span>
+            </div>
+          </div>
+
+          <!-- Countdown -->
+          <div class="glass-card mt-4" data-tour="countdown">
+            <h4 class="section-mini-title">⏳ Countdown to Something Special</h4>
+            <div class="row g-3 text-center mb-3">
+              <div class="col-3"><div class="countdown-box"><span id="cdDays">00</span><small>Days</small></div></div>
+              <div class="col-3"><div class="countdown-box"><span id="cdHours">00</span><small>Hours</small></div></div>
+              <div class="col-3"><div class="countdown-box"><span id="cdMins">00</span><small>Mins</small></div></div>
+              <div class="col-3"><div class="countdown-box"><span id="cdSecs">00</span><small>Secs</small></div></div>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <input type="date" id="countdownDate" class="glass-input" style="width:auto;" />
+              <button id="setCountdownBtn" class="btn-glow-sm">Set Date</button>
+              <span id="countdownLabel" style="color:var(--text-muted);font-size:0.85rem;"></span>
+            </div>
+          </div>
+
+          <!-- About Section -->
+          <div class="glass-card mt-4 about-card" data-tour="about">
+            <div class="row align-items-center g-4">
+              <div class="col-md-2 text-center">
+                <div style="font-size:3.5rem;">💝</div>
+              </div>
+              <div class="col-md-10">
+                <h4 class="section-mini-title" data-en="About This Experience" data-hi="इस अनुभव के बारे में">About This Experience</h4>
+                <p data-en="This website is created to celebrate friendship, memories, and emotions through an interactive digital experience. Every section is a chapter in our story — unlock them all and feel the love." 
+                   data-hi="यह वेबसाइट दोस्ती, यादों और भावनाओं को एक इंटरएक्टिव डिजिटल अनुभव के माध्यम से मनाने के लिए बनाई गई है। हर सेक्शन हमारी कहानी का एक अध्याय है — सभी अनलॉक करें और प्यार महसूस करें।"
+                   style="color:var(--text-muted);line-height:1.8;">
+                  This website is created to celebrate friendship, memories, and emotions through an interactive digital experience. Every section is a chapter in our story — unlock them all and feel the love.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       🖼️ GALLERY
+  ══════════════════ -->
+  <section id="gallerySection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="📸 Memory Gallery" data-hi="📸 यादों की गैलरी">📸 Memory Gallery</h2>
+        <p class="section-subtitle" data-en="Every photo tells a thousand words…" data-hi="हर तस्वीर हजार शब्द कहती है…">Every photo tells a thousand words…</p>
+      </div>
+      <div class="row g-3 mt-2" id="galleryGrid" data-tour="gallery">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox" style="display:none;">
+      <button id="lightboxClose" class="lightbox-close"><i class="bi bi-x-lg"></i></button>
+      <button id="lightboxPrev" class="lightbox-nav lightbox-prev"><i class="bi bi-chevron-left"></i></button>
+      <div class="lightbox-content">
+        <div id="lightboxEmoji" style="font-size:5rem;"></div>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+      <button id="lightboxNext" class="lightbox-nav lightbox-next"><i class="bi bi-chevron-right"></i></button>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       📅 TIMELINE
+  ══════════════════ -->
+  <section id="timelineSection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="📅 Our Story Timeline" data-hi="📅 हमारी कहानी की समयरेखा">📅 Our Story Timeline</h2>
+        <p class="section-subtitle" data-en="Chapters written in memories…" data-hi="यादों में लिखे अध्याय…">Chapters written in memories…</p>
+      </div>
+      <div class="timeline-wrap mt-4" data-tour="timeline" id="timelineContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       🎮 FUN ZONE
+  ══════════════════ -->
+  <section id="funZoneSection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="🎮 Fun Zone" data-hi="🎮 मनोरंजन क्षेत्र">🎮 Fun Zone</h2>
+        <p class="section-subtitle">Games, Quizzes & Dares!</p>
+      </div>
+      <div class="row g-4 mt-2" data-tour="funzone">
+        <!-- Quiz -->
+        <div class="col-lg-6">
+          <div class="glass-card h-100">
+            <h4 class="section-mini-title">🧠 Friendship Quiz</h4>
+            <div id="quizContainer">
+              <p id="quizQuestion" class="quiz-question"></p>
+              <div id="quizOptions" class="quiz-options"></div>
+              <div id="quizFeedback" class="quiz-feedback" style="display:none;"></div>
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <span id="quizScore" style="color:var(--gold);">Score: 0</span>
+                <button id="nextQuizBtn" class="btn-glow-sm" style="display:none;">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Truth or Dare -->
+        <div class="col-lg-6">
+          <div class="glass-card h-100">
+            <h4 class="section-mini-title">🎭 Truth or Dare</h4>
+            <div class="d-flex gap-3 mb-3">
+              <button id="truthBtn" class="btn-glow flex-fill">🤔 Truth</button>
+              <button id="dareBtn" class="btn-outline-glow flex-fill">💥 Dare</button>
+            </div>
+            <div id="todCard" class="tod-card" style="display:none;"></div>
+          </div>
+        </div>
+        <!-- Random Quote -->
+        <div class="col-12">
+          <div class="glass-card text-center">
+            <h4 class="section-mini-title">💬 Friendship Quote of the Moment</h4>
+            <blockquote id="quoteText" class="quote-text"></blockquote>
+            <cite id="quoteAuthor" class="quote-author"></cite>
+            <button id="newQuoteBtn" class="btn-glow-sm mt-3">✨ New Quote</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       🎁 GIFT BOX
+  ══════════════════ -->
+  <section id="giftSection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="🎁 Surprise Gifts" data-hi="🎁 सरप्राइज़ तोहफे">🎁 Surprise Gifts</h2>
+        <p class="section-subtitle" data-en="Click the boxes to reveal surprises!" data-hi="बॉक्स खोलकर सरप्राइज़ देखें!">Click the boxes to reveal surprises!</p>
+      </div>
+      <div class="row justify-content-center g-4 mt-2" data-tour="gifts">
+        <div class="col-6 col-md-3 text-center">
+          <div class="gift-box" data-gift="0" id="gift0">
+            <div class="gift-lid">🎁</div>
+            <div class="gift-reveal" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 text-center">
+          <div class="gift-box" data-gift="1" id="gift1">
+            <div class="gift-lid">🎁</div>
+            <div class="gift-reveal" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 text-center">
+          <div class="gift-box" data-gift="2" id="gift2">
+            <div class="gift-lid">🎁</div>
+            <div class="gift-reveal" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 text-center">
+          <div class="gift-box" data-gift="3" id="gift3">
+            <div class="gift-lid">🎁</div>
+            <div class="gift-reveal" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secret Message -->
+      <div class="row justify-content-center mt-5">
+        <div class="col-lg-8">
+          <div class="glass-card text-center" data-tour="secret">
+            <h4 class="section-mini-title">🔒 Secret Message</h4>
+            <p style="color:var(--text-muted);">A personal message just for you…</p>
+            <button id="revealSecretBtn" class="btn-glow mt-2">🔓 Reveal Secret</button>
+            <div id="secretMessageBox" class="secret-message" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Digital Certificate -->
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-8">
+          <div class="glass-card text-center">
+            <h4 class="section-mini-title">🏅 Friendship Certificate</h4>
+            <p style="color:var(--text-muted);">Generate your official Best Friend Certificate!</p>
+            <button id="genCertBtn" class="btn-glow">📜 Generate Certificate</button>
+            <div id="certificateBox" style="display:none;" class="mt-4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       🤖 CHATBOT
+  ══════════════════ -->
+  <section id="chatbotSection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="🤖 Dosti AI – Your Friendly Bot" data-hi="🤖 दोस्ती AI – आपका दोस्त बॉट">🤖 Dosti AI – Your Friendly Bot</h2>
+        <p class="section-subtitle">Chat with your virtual friendship companion!</p>
+      </div>
+      <div class="row justify-content-center mt-3">
+        <div class="col-lg-7">
+          <div class="chatbot-card glass-card" data-tour="chatbot">
+            <div id="chatMessages" class="chat-messages"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" class="glass-input" placeholder="Type a message…" autocomplete="off" />
+              <button id="chatSendBtn" class="btn-glow-sm"><i class="bi bi-send-fill"></i></button>
+              <button id="voiceChatBtn" class="btn-icon-sm"><i class="bi bi-mic-fill"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       💌 FEEDBACK
+  ══════════════════ -->
+  <section id="feedbackSection" class="section-pad">
+    <div class="container">
+      <div class="section-header text-center">
+        <h2 class="section-title" data-en="💌 Leave Your Love" data-hi="💌 अपना प्यार छोड़ें">💌 Leave Your Love</h2>
+        <p class="section-subtitle">Your words mean the world to me…</p>
+      </div>
+      <div class="row justify-content-center mt-3 g-4">
+        <div class="col-lg-6">
+          <div class="glass-card" data-tour="feedback">
+            <h4 class="section-mini-title">📝 Send a Message</h4>
+            <input type="text" id="fbName" class="glass-input mb-3" placeholder="Your Name 😊" />
+            <textarea id="fbMessage" class="glass-input" rows="4" placeholder="Write something beautiful…"></textarea>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button id="submitFeedback" class="btn-glow">💌 Send</button>
+              <button id="shareBtn" class="btn-outline-glow">📤 Share</button>
+            </div>
+            <div id="feedbackThanks" class="feedback-thanks" style="display:none;"></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="glass-card" style="min-height:220px;">
+            <h4 class="section-mini-title">💬 Messages Wall</h4>
+            <div id="feedbackWall" class="feedback-wall"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Use -->
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-10">
+          <div class="glass-card howto-card" data-tour="howto">
+            <h4 class="section-mini-title" data-en="📖 How To Use This App" data-hi="📖 इस ऐप का उपयोग कैसे करें">📖 How To Use This App</h4>
+            <div class="row g-3 mt-1">
+              <div class="col-sm-6 col-md-4" v-for="step in steps">
+                <div class="howto-step"><span class="howto-num">1</span> Enter the password to unlock the experience</div>
+              </div>
+              <div class="col-sm-6 col-md-4"><div class="howto-step"><span class="howto-num">2</span> Enter your name for a personalized journey</div></div>
+              <div class="col-sm-6 col-md-4"><div class="howto-step"><span class="howto-num">3</span> Explore each section — earn points & badges</div></div>
+              <div class="col-sm-6 col-md-4"><div class="howto-step"><span class="howto-num">4</span> Click hearts, open gifts & reveal secrets</div></div>
+              <div class="col-sm-6 col-md-4"><div class="howto-step"><span class="howto-num">5</span> Play quiz & truth-or-dare for extra fun</div></div>
+              <div class="col-sm-6 col-md-4"><div class="howto-step"><span class="howto-num">6</span> Chat with Dosti AI for companionship</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share -->
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-6 text-center">
+          <div class="glass-card">
+            <h4 class="section-mini-title">📱 Share The Love</h4>
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-2">
+              <button id="whatsappShareBtn" class="btn-glow"><i class="bi bi-whatsapp"></i> WhatsApp</button>
+              <button id="copyLinkBtn" class="btn-outline-glow"><i class="bi bi-link-45deg"></i> Copy Link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════
+       💖 FINAL MESSAGE
+  ══════════════════ -->
+  <section class="section-pad final-section">
+    <div class="container text-center">
+      <div class="final-card glass-card">
+        <div style="font-size:4rem;" class="floating-emoji">💖</div>
+        <h2 id="finalMessage" class="final-title"></h2>
+        <p id="finalSubtext" class="final-sub" style="color:var(--text-muted);"></p>
+        <div class="final-badges" id="earnedBadgesDisplay"></div>
+        <button id="fireworksBtn" class="btn-glow mt-4">🎆 Launch Fireworks!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="glass-footer text-center py-4">
+    <p style="color:var(--text-muted);font-size:0.85rem;">Made with <span style="color:#ff4d6d;">❤️</span> for the most special person in the world &nbsp;|&nbsp; <span id="footerYear"></span></p>
+  </footer>
+
+</div><!-- /mainApp -->
+
+<!-- ══════════════════════════════════════
+     🎆 FLOATING HEARTS CONTAINER
+══════════════════════════════════════ -->
+<div id="heartsContainer"></div>
+<canvas id="confettiCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none;"></canvas>
+
+<!-- ══════════════════════════════════════
+     🗺️ TOUR OVERLAY
+══════════════════════════════════════ -->
+<div id="tourOverlay" style="display:none;">
+  <div id="tourBox" class="tour-box glass-card">
+    <div id="tourContent"></div>
+    <div class="d-flex justify-content-between mt-3 align-items-center">
+      <span id="tourStep" style="color:var(--text-muted);font-size:0.8rem;"></span>
+      <div class="d-flex gap-2">
+        <button id="tourSkipBtn" class="btn-outline-glow btn-sm">End Tour</button>
+        <button id="tourNextBtn" class="btn-glow btn-sm">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     🎨 THEME / COLOR SWITCHER (Floating)
+══════════════════════════════════════ -->
+<div id="colorSwitcher" class="color-switcher">
+  <button id="toggleSwitcher" class="btn-icon-sm" title="Change Color Theme"><i class="bi bi-palette-fill"></i></button>
+  <div id="switcherPanel" style="display:none;">
+    <div class="color-dot" data-color="rose" style="background:linear-gradient(135deg,#ff4d6d,#c9184a);" title="Rose"></div>
+    <div class="color-dot" data-color="ocean" style="background:linear-gradient(135deg,#0096c7,#023e8a);" title="Ocean"></div>
+    <div class="color-dot" data-color="forest" style="background:linear-gradient(135deg,#52b788,#1b4332);" title="Forest"></div>
+    <div class="color-dot" data-color="sunset" style="background:linear-gradient(135deg,#fb8500,#8338ec);" title="Sunset"></div>
+    <div class="color-dot" data-color="gold" style="background:linear-gradient(135deg,#ffd60a,#e76f51);" title="Gold"></div>
+  </div>
+</div>
+
+<!-- ── SCRIPTS ── -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
